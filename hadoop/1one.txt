@@ -1,0 +1,102 @@
+//allinone
+import java.io.IOException;
+import org.apache.hadoop.conf.*;
+import org.apache.hadoop.fs.*;
+import org.apache.hadoop.io.*;
+import org.apache.hadoop.mapreduce.*;
+import org.apache.hadoop.mapreduce.lib.input.*;
+import org.apache.hadoop.mapreduce.lib.output.*;
+----------------------------------------------
+////
+Step 2: Create Project
+File → New → Java Project
+Name: WordCountProject
+🔹 Step 3: Add Hadoop Libraries
+
+👉 VERY IMPORTANT
+
+Right click project → Build Path → Configure Build Path → Libraries → Add External JARs
+
+Add from:
+
+/usr/lib/hadoop/client/
+
+Select all .jar files
+
+🔹 Step 4: Create Java Class
+Right click src → New → Class
+Name: WordCount
+Paste the code
+🔹 Step 5: Export JAR
+Right click project
+Export → Java → JAR file
+Save as:
+wordcount.jar
+////
+
+import java.io.IOException;
+import org.apache.hadoop.conf.Configuration;
+import org.apache.hadoop.fs.Path;
+import org.apache.hadoop.io.IntWritable;
+import org.apache.hadoop.io.LongWritable;
+import org.apache.hadoop.io.Text;
+import org.apache.hadoop.mapreduce.Job;
+import org.apache.hadoop.mapreduce.Mapper;
+import org.apache.hadoop.mapreduce.Reducer;
+import org.apache.hadoop.mapreduce.lib.input.FileInputFormat;
+import org.apache.hadoop.mapreduce.lib.output.FileOutputFormat;
+
+public class MaxLogin {
+
+    // Mapper Class
+    public static class Map extends Mapper<LongWritable, Text, Text, IntWritable> {
+
+        public void map(LongWritable key, Text value, Context context)
+                throws IOException, InterruptedException {
+
+            // Input format: user,time
+            String line = value.toString();
+            String[] parts = line.split(",");
+
+            String user = parts[0];
+            int time = Integer.parseInt(parts[1]);
+
+            context.write(new Text(user), new IntWritable(time));
+        }
+    }
+
+    // Reducer Class
+    public static class Reduce extends Reducer<Text, IntWritable, Text, IntWritable> {
+
+        public void reduce(Text key, Iterable<IntWritable> values, Context context)
+                throws IOException, InterruptedException {
+
+            int sum = 0;
+
+            for (IntWritable val : values) {
+                sum += val.get();
+            }
+
+            context.write(key, new IntWritable(sum));
+        }
+    }
+
+    // Driver Class (Main Method)
+    public static void main(String[] args) throws Exception {
+
+        Configuration conf = new Configuration();
+        Job job = Job.getInstance(conf, "Max Login Time");
+
+        job.setJarByClass(MaxLogin.class);
+        job.setMapperClass(Map.class);
+        job.setReducerClass(Reduce.class);
+
+        job.setOutputKeyClass(Text.class);
+        job.setOutputValueClass(IntWritable.class);
+
+        FileInputFormat.addInputPath(job, new Path(args[0]));
+        FileOutputFormat.setOutputPath(job, new Path(args[1]));
+
+        System.exit(job.waitForCompletion(true) ? 0 : 1);
+    }
+}

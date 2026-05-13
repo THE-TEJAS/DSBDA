@@ -1,0 +1,86 @@
+import java.io.IOException;
+import org.apache.hadoop.conf.*;
+import org.apache.hadoop.fs.*;
+import org.apache.hadoop.io.*;
+import org.apache.hadoop.mapreduce.*;
+import org.apache.hadoop.mapreduce.lib.input.*;
+import org.apache.hadoop.mapreduce.lib.output.*;
+
+public class RadioSkipAnalysis {
+
+    // 🔹 Mapper
+    public static class Map extends Mapper<Object, Text, Text, Text> {
+
+        public void map(Object key, Text value, Context context)
+                throws IOException, InterruptedException {
+
+            String line = value.toString().trim();
+
+            // Skip header
+            if (line.startsWith("UserId")) return;
+
+            String[] fields = line.split(",");
+
+            if (fields.length >= 5) {
+
+                String track = fields[1].trim();
+                String radio = fields[3].trim();
+                String skip = fields[4].trim();
+
+                // Emit radio data
+                context.write(new Text(track), new Text("RADIO:" + radio));
+
+                // Emit skip data
+                context.write(new Text(track), new Text("SKIP:" + skip));
+            }
+        }
+    }
+
+    // 🔹 Reducer
+    public static class Reduce extends Reducer<Text, Text, Text, Text> {
+
+        public void reduce(Text key, Iterable<Text> values, Context context)
+                throws IOException, InterruptedException {
+
+            int radioCount = 0;
+            int skipCount = 0;
+
+            for (Text val : values) {
+                String data = val.toString().trim();
+
+                try {
+                    if (data.startsWith("RADIO:")) {
+                        radioCount += Integer.parseInt(data.substring(6).trim());
+                    } 
+                    else if (data.startsWith("SKIP:")) {
+                        skipCount += Integer.parseInt(data.substring(5).trim());
+                    }
+                } catch (Exception e) {
+                    // skip bad data
+                }
+            }
+
+            context.write(key, new Text(
+                    "Radio=" + radioCount + ", Skip=" + skipCount));
+        }
+    }
+
+    // 🔹 Driver
+    public static void main(String[] args) throws Exception {
+
+        Configuration conf = new Configuration();
+        Job job = Job.getInstance(conf, "Radio Skip Analysis");
+
+        job.setJarByClass(RadioSkipAnalysis.class);
+        job.setMapperClass(Map.class);
+        job.setReducerClass(Reduce.class);
+
+        job.setOutputKeyClass(Text.class);
+        job.setOutputValueClass(Text.class);
+
+        FileInputFormat.addInputPath(job, new Path(args[0]));
+        FileOutputFormat.setOutputPath(job, new Path(args[1]));
+
+        System.exit(job.waitForCompletion(true) ? 0 : 1);
+    }
+}

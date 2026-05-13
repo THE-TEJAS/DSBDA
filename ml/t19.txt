@@ -1,0 +1,61 @@
+a) Find and Plot Top 10 Products Based on Total Sales
+Steps in Tableau
+Open the Retail dataset in Tableau Desktop
+Drag Description/Product Name → Rows
+Drag Sales/Quantity × UnitPrice (or Total Sales field) → Columns
+Sort in descending order
+From toolbar → click Sort Descending
+Apply Filter:
+Right click Product field → Filter
+Top tab → By Field → Top 10 by Sum(Sales)
+Choose Bar Chart from “Show Me”
+Business Insight
+Helps identify the highest revenue-generating products.
+Useful for inventory planning and marketing focus.
+b) Find and Plot Product Contribution to Total Sales
+Steps in Tableau
+Drag Product/Description → Rows
+Drag Sales → Columns
+Click on Sales pill → Quick Table Calculation → Percent of Total
+Choose Pie Chart or Treemap from “Show Me”
+Business Insight
+Shows which products contribute the most to company revenue.
+Helps identify star products and low-performing products.
+c) Find and Plot Month-wise Sales in Year 2010 in Descending Order
+Steps in Tableau
+Drag InvoiceDate → Filters
+Select Year → Choose 2010
+Drag InvoiceDate again → Columns
+Change to Month
+Drag Sales → Rows
+Sort descending
+Use Bar Chart or Line Chart
+Business Insight
+Identifies peak sales months in 2010.
+Helps in seasonal demand analysis.
+d) Find and Plot Most Loyal Customers Based on Purchase Order
+Steps in Tableau
+Drag CustomerID → Rows
+Drag InvoiceNo → Columns
+Change aggregation to COUNT(InvoiceNo)
+Sort descending
+Apply Top 10 Filter if required
+Use Horizontal Bar Chart
+Business Insight
+Identifies repeat customers.
+Useful for loyalty programs and customer retention strategies.
+e) Find and Plot Yearly Sales Comparison
+Steps in Tableau
+Drag InvoiceDate → Columns
+Change date format to Year
+Drag Sales → Rows
+Use Line Chart or Side-by-side Bar Chart
+Business Insight
+Helps compare annual business growth.
+Useful for performance evaluation and forecasting.
+f) Find and Plot Country-wise Total Sales Price on Geospatial Graph
+Steps in Tableau
+Drag Country → Double Click
+Tableau automatically generates map visualization.
+Drag Sales → Color and Size
+Choose Filled Map or Symbol MapF

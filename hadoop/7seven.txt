@@ -1,0 +1,110 @@
+show DATABASE in HBASE
+list
+
+show tables in HBASE
+describe db_name
+
+
+
+✅ 1. Create Tables in Hive
+CREATE DATABASE customer_db;
+USE customer_db;
+
+-- Customer table
+CREATE TABLE customer_info (
+    cust_id INT,
+    cust_name STRING,
+    order_id INT
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ',';
+
+-- Order table
+CREATE TABLE order_info (
+    order_id INT,
+    item_id INT,
+    quantity INT
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ',';
+
+-- Item table
+CREATE TABLE item_info (
+    item_id INT,
+    item_name STRING,
+    item_price FLOAT
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ',';
+✅ 2. Load Data from Local Storage
+
+Assume files:
+
+customer.txt
+orders.txt
+items.txt
+LOAD DATA LOCAL INPATH '/home/cloudera/customer.txt'
+INTO TABLE customer_info;
+
+LOAD DATA LOCAL INPATH '/home/cloudera/orders.txt'
+INTO TABLE order_info;
+
+LOAD DATA LOCAL INPATH '/home/cloudera/items.txt'
+INTO TABLE item_info;
+✅ 3. Perform JOIN in Hive
+SELECT c.cust_id, c.cust_name, o.order_id,
+       i.item_name, o.quantity, i.item_price,
+       (o.quantity * i.item_price) AS total_cost
+FROM customer_info c
+JOIN order_info o ON c.order_id = o.order_id
+JOIN item_info i ON o.item_id = i.item_id;
+✅ 4. Create Index in Hive
+CREATE INDEX cust_index
+ON TABLE customer_info(cust_name)
+AS 'COMPACT'
+WITH DEFERRED REBUILD;
+
+-- Build index
+ALTER INDEX cust_index ON customer_info REBUILD;
+
+👉 Output: Faster search on cust_name
+
+✅ 5. Find Total & Average Sales
+SELECT 
+    SUM(o.quantity * i.item_price) AS total_sales,
+    AVG(o.quantity * i.item_price) AS avg_sales
+FROM order_info o
+JOIN item_info i ON o.item_id = i.item_id;
+✅ 6. Order with Maximum Cost
+SELECT o.order_id,
+       (o.quantity * i.item_price) AS total_cost
+FROM order_info o
+JOIN item_info i ON o.item_id = i.item_id
+ORDER BY total_cost DESC
+LIMIT 1;
+✅ 7. Create HBase Table
+
+Go to HBase shell:
+
+create 'customer_hbase', 'info'
+✅ 8. Insert Data into HBase
+put 'customer_hbase', '1', 'info:name', 'Rahul'
+put 'customer_hbase', '1', 'info:order', '101'
+
+put 'customer_hbase', '2', 'info:name', 'Amit'
+put 'customer_hbase', '2', 'info:order', '102'
+✅ 9. Create External Hive Table for HBase
+CREATE EXTERNAL TABLE hbase_customer (
+    key STRING,
+    name STRING,
+    order_id STRING
+)
+STORED BY 'org.apache.hadoop.hive.hbase.HBaseStorageHandler'
+WITH SERDEPROPERTIES (
+    "hbase.columns.mapping" = ":key,info:name,info:order"
+)
+TBLPROPERTIES ("hbase.table.name" = "customer_hbase");
+✅ 10. Display Data from HBase (via Hive)
+SELECT * FROM hbase_customer;
+✅ 11. Display Records in HBase Shell
+scan 'customer_hbase'

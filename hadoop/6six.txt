@@ -1,0 +1,71 @@
+a) Create Flight Info HBase Table
+
+Open HBase shell:
+
+hbase shell
+
+Create table:
+
+create 'flight_info', 'info', 'schedule', 'delay'
+
+Insert sample data:
+
+put 'flight_info', 'F1', 'info:name', 'Indigo'
+put 'flight_info', 'F1', 'schedule:departure', '10:00'
+put 'flight_info', 'F1', 'delay:dep_delay', '15'
+
+put 'flight_info', 'F2', 'info:name', 'AirIndia'
+put 'flight_info', 'F2', 'schedule:departure', '12:00'
+put 'flight_info', 'F2', 'delay:dep_delay', '30'
+
+describe table:
+describe 'flight_info'
+
+View data:
+
+scan 'flight_info'
+🔹 b) Create, Drop, Alter Table in HBase
+✔ Create table
+create 'test_table', 'cf1'
+✔ Disable + Drop table
+disable 'test_table'
+drop 'test_table'
+✔ Alter table (add column family)
+alter 'flight_info', 'status'
+🔹 c) Create External Hive Table (Connect Hive with HBase)
+
+Open Hive:
+
+hive
+
+Create database:
+
+CREATE DATABASE flight_db;
+USE flight_db;
+
+Create external table mapped to HBase:
+
+CREATE EXTERNAL TABLE flight_hive (
+  rowkey STRING,
+  name STRING,
+  departure STRING,
+  dep_delay INT
+)
+STORED BY 'org.apache.hadoop.hive.hbase.HBaseStorageHandler'
+WITH SERDEPROPERTIES (
+  "hbase.columns.mapping" = ":key,info:name,schedule:departure,delay:dep_delay"
+)
+TBLPROPERTIES ("hbase.table.name" = "flight_info");
+🔹 d) Find Total Departure Delay (Hive)
+SELECT SUM(dep_delay) AS total_delay FROM flight_hive;
+🔹 e) Find Average Departure Delay (Hive)
+SELECT AVG(dep_delay) AS avg_delay FROM flight_hive;
+🔹 f) Create Index on Flight Table (Hive)
+CREATE INDEX flight_index
+ON TABLE flight_hive(name)
+AS 'COMPACT'
+WITH DEFERRED REBUILD;
+
+Build index:
+
+ALTER INDEX flight_index ON flight_hive REBUILD;

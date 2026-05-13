@@ -1,0 +1,119 @@
+package wordCountProject;
+
+import java.io.IOException;
+import java.util.HashSet;
+import org.apache.hadoop.conf.*;
+import org.apache.hadoop.fs.*;
+import org.apache.hadoop.io.*;
+
+import org.apache.hadoop.mapreduce.*;
+import org.apache.hadoop.mapreduce.lib.input.*;
+import org.apache.hadoop.mapreduce.lib.output.*;
+
+
+
+
+public class MusicList {
+    public static class Map extends Mapper<Object,Text,Text,Text>{
+   	 public void map(Object key, Text value, Context context)
+   		 throws IOException, InterruptedException{
+   			 
+   		 String line = value.toString();
+   		 
+   		 String[] fields = line.split(",");
+   		 if(fields.length >= 3){
+   			 
+   			 if (fields[0].equals("User")) return;
+   			 String user = fields[0];
+   			 String track = fields[1];
+   			 String shared = fields[2];
+   			 
+   			 context.write(new Text(track), new Text("USER:" + user));
+   			 
+   			 context.write(new Text(track), new Text("SHARE:"+ shared));
+   			 
+   		 }
+   		 
+   	 }
+    }
+    
+    public static class Reduce extends Reducer<Text,Text,Text,Text>{
+   	 public void reduce(Text key,Iterable<Text> values, Context context)
+   	 throws IOException, InterruptedException{
+   		 
+   		 HashSet<String> uniqueuser = new HashSet<>();
+   		 int sharcnt = 0;
+   		 
+   		 for(Text val: values){
+   			 String data = val.toString();
+   			 if(data.startsWith("USER:")){
+   				 uniqueuser.add(data.substring(5).trim());
+   			 }
+   			 else if (data.startsWith("SHARE:")) {
+                	try {
+                    	sharcnt += Integer.parseInt(data.substring(6).trim());
+                	} catch (Exception e) {
+                    	// Ignore invalid values like "Shared"
+                	}
+   		 }
+   		 context.write(key,  new Text(
+   				 "Listener=" + uniqueuser.size() +
+   				 ", Shares = " + sharcnt
+   				 ));
+   	 }
+    }
+    
+    public static void main(String[] args) throws Exception {
+   	 
+   	 Configuration conf = new Configuration();
+   	 Job job = Job.getInstance(conf, "Music Dataset Analysis");
+   	 
+   	 job.setJarByClass(MusicList.class);
+   	 job.setMapperClass(Map.class);
+   	 job.setReducerClass(Reduce.class);
+   	 
+   	 job.setOutputKeyClass(Text.class);
+   	 job.setOutputValueClass(Text.class);
+   	 
+   	 FileInputFormat.addInputPath(job, new Path(args[0]));
+   	 FileOutputFormat.setOutputPath(job, new Path(args[1]));
+   	 System.exit(job.waitForCompletion(true) ? 0:1);
+    }
+}}
+
+
+
+
+
+
+Power OFF your VM (not just pause)
+Open Oracle VM VirtualBox
+Select your Cloudera VM → Settings → Shared Folders
+Click Add Folder (+ icon)
+Folder Path → Choose your Windows folder (e.g., Desktop or a specific folder)
+Folder Name → give any name (e.g., shared)
+✅ Tick:
+Auto-mount
+Make Permanent
+Start your VM
+🔹 Inside Cloudera VM:
+
+Open terminal and check:
+
+ls /media
+
+or
+
+ls /media/sf_shared
+
+👉 If permission error occurs:
+
+sudo usermod -aG vboxsf cloudera
+
+Then restart VM.
+
+🔹 Now access files:
+cd /media/sf_shared
+ls
+
+✅ Your Windows files will be visible!

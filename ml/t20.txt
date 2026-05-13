@@ -1,0 +1,144 @@
+Steps to Perform in Tableau using the Retail Dataset
+
+First load the Excel file:
+
+Open Tableau
+Click Microsoft Excel
+Select Online Retail.xlsx
+Drag the sheet into the canvas
+Click Sheet 1
+a. Find and Plot Country Wise Popular Product
+Objective
+
+To identify the most sold/popular product in each country.
+
+Steps
+Drag Country → Rows
+Drag Description (Product Name) → Rows beside Country
+Drag Quantity → Columns
+Sort Quantity in descending order
+Click Show Me → Bar Chart
+To find only the top product for each country
+Right click Description
+Select Filter
+Go to Top
+Select:
+Top = 1
+By field = SUM(Quantity)
+
+This shows the most popular product country-wise.
+
+b. Find and Plot Bottom 10 Products Based on Total Sale
+Objective
+
+To identify least selling products.
+
+Create Total Sale Field
+
+Go to:
+
+Analysis → Create Calculated Field
+
+Name:
+
+Total Sale
+
+Formula:
+
+[Quantity] * [UnitPrice]
+Steps
+Drag Description → Rows
+Drag SUM(Total Sale) → Columns
+Sort Ascending
+Right click Description → Filter
+Go to Top
+Choose:
+Bottom = 10
+By field = SUM(Total Sale)
+
+Choose Bar Chart.
+
+c. Find and Plot Top 5 Purchase Order
+Objective
+
+To identify invoices/orders with highest sales.
+
+Steps
+Drag InvoiceNo → Rows
+Drag SUM(Total Sale) → Columns
+Sort Descending
+Apply Filter:
+Top = 5
+By field = SUM(Total Sale)
+
+Use horizontal Bar Chart.
+
+d. Find and Plot Most Popular Products Based on Sales
+Objective
+
+To identify products generating highest sales revenue.
+
+Steps
+Drag Description → Rows
+Drag SUM(Total Sale) → Columns
+Sort Descending
+Use Bar Chart
+Optional
+
+Apply:
+
+Top 10 filter
+
+This gives highest revenue generating products.
+
+e. Find and Plot Half Yearly Sales for Year 2011
+Objective
+
+To compare first half vs second half sales in 2011.
+
+Steps
+Step 1: Filter Year 2011
+Drag InvoiceDate → Filters
+Select Years
+Choose 2011
+Step 2: Create Half-Year Field
+
+Create Calculated Field:
+
+Name:
+
+Half Year
+
+Formula:
+
+IF DATEPART('month',[InvoiceDate]) <= 6 THEN
+"H1"
+ELSE
+"H2"
+END
+Step 3: Plot
+Drag Half Year → Columns
+Drag SUM(Total Sale) → Rows
+Choose Bar Chart or Pie Chart
+
+This compares:
+
+H1 = Jan–Jun
+H2 = Jul–Dec
+f. Find and Plot Country Wise Total Sales Quantity on Geospatial Graph
+Objective
+
+To visualize sales quantity across countries geographically.
+
+Steps
+Double click Country
+Tableau automatically generates map
+Drag Quantity → Color
+Drag Quantity → Size
+Drag Country → Label
+From Show Me select:
+Filled Map
+OR
+Symbol Map
+
+This creates a geospatial sales visualization.

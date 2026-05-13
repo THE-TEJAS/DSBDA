@@ -1,0 +1,152 @@
+a. Find and Plot Income Class of People whose Education is Master’s and Doctorate
+Objective
+
+To analyze income distribution of highly educated people.
+
+Steps
+Step 1: Filter Education
+Drag education → Filters
+Select:
+Masters
+Doctorate
+Step 2: Plot Income Class
+Drag income → Columns
+Drag Number of Records → Rows
+Drag education → Color
+Choose Bar Chart
+Result
+
+Shows how many Master’s and Doctorate holders belong to:
+
+<=50K
+>50K
+b. Find and Plot Income Class of People who have Private Jobs
+Objective
+
+To study salary class of people working in private sector.
+
+Steps
+Drag workclass → Filters
+Select:
+Private
+Drag income → Columns
+Drag Number of Records → Rows
+Choose Pie Chart or Bar Chart
+Result
+
+Displays income distribution of private employees.
+
+c. Find and Plot Yearly Sales Comparison
+Objective
+
+To compare sales across years.
+
+⚠ Note:
+The Adult dataset does NOT contain sales or year fields.
+
+So this question is generally:
+
+Not applicable to Adult dataset
+OR
+Intended for Retail dataset.
+If using Retail Dataset
+Steps
+Drag InvoiceDate → Columns
+Change to YEAR
+Drag Total Sale → Rows
+Choose Line Chart
+Total Sale Formula
+[Quantity] * [UnitPrice]
+d. Find and Plot Country Wise Statistics on Geospatial Graph
+Objective
+
+To visualize population statistics country-wise.
+
+Steps
+Double-click native_country
+
+Tableau automatically creates map.
+
+Add Statistics
+Drag Number of Records → Color
+Drag Number of Records → Size
+Drag native_country → Label
+Recommended Visualization
+Filled Map
+Symbol Map
+e. Plot Agewise Education vs Salary Statistics
+Objective
+
+To analyze relation between age, education, and salary.
+
+Steps
+Drag age → Columns
+Drag education_num → Rows
+Drag income → Color
+Choose Scatter Plot
+Alternative
+
+Use:
+
+age → Columns
+income → Rows
+education → Color
+Result
+
+Shows how education and age affect salary class.
+
+f. Plot Countrywise Male Female Ratio
+Objective
+
+To compare male and female population across countries.
+
+Steps
+Drag native_country → Rows
+Drag Number of Records → Columns
+Drag sex → Color
+Choose Stacked Bar Chart
+Result
+
+Displays male-female ratio country-wise.
+
+g. Plot Income Class Based on Workclass (Government and Other)
+Objective
+
+To compare income classes between government and non-government employees.
+
+Step 1: Create Workclass Group
+
+Right click workclass → Create → Group
+
+Group Government Jobs
+
+Include:
+
+Federal-gov
+Local-gov
+State-gov
+
+Rename group:
+
+Government
+
+Rename others:
+
+Other
+Step 2: Plot
+Drag Workclass(Group) → Columns
+Drag Number of Records → Rows
+Drag income → Color
+Choose Stacked Bar Chart
+
+
+
+
+
+Step 2: Assign Geographic Role
+
+Right-click native_country → Geographic Role → select:
+
+Country/Region
+
+This is the most important step.
